@@ -1,0 +1,292 @@
+<% layout("/layouts/boilerplate") %>
+    <%
+  const q = query || {};
+%>
+  <%
+function removeFilter(keys) {
+  const params = new URLSearchParams(q);
+
+  if (Array.isArray(keys)) {
+    keys.forEach(k => params.delete(k));
+  } else {
+    params.delete(keys);
+  }
+
+  return params.toString();
+}
+%>
+
+
+<body>
+    <h3>All Listings</h3>
+    <form method="GET" action="/listings" class="mb-4">
+  <div class="input-group">
+    <input
+      type="text"
+      name="search"
+      class="form-control"
+      placeholder="Search by city, country, or place..."
+      value="<%= search || '' %>"
+    />
+    <button class="btn btn-danger">Search</button>
+  </div>
+
+  <% 
+    // Preserve filters EXCEPT search
+    for (let key in query) {
+      if (key !== "search") {
+  %>
+    <input type="hidden" name="<%= key %>" value="<%= query[key] %>">
+  <% }} %>
+</form>
+
+
+      <% if (category) { %>
+      <p class="text-muted">Showing category: <%= category %></p>
+      <% } %>
+      <% if (minPrice || maxPrice) { %>
+  <p class="text-muted">
+    Price:
+    <%= minPrice ? "₹" + minPrice : "Any" %>
+    –
+    <%= maxPrice ? "₹" + maxPrice : "Any" %>
+    </p>
+   <% } %>
+    <% if (capacity) { %>
+    <p class="text-muted">
+    Capacity:
+    <%= capacity === "4plus" ? "More than 4 people" : capacity + " people" %>
+   </p>
+   <% } %>
+        <% if (Object.keys(q).length > 0) { %>
+  <div class="mb-3 d-flex flex-wrap gap-2">
+    
+    <% if (q.category) { %>
+      <span class="badge bg-dark">
+        <%= q.category %>
+        <a href="/listings?<%= removeFilter('category') %>" class="text-white ms-1">✕</a>
+      </span>
+    <% } %>
+
+    <% if (q.capacity) { %>
+      <span class="badge bg-primary">
+        <%= q.capacity === '4plus' ? '4+ People' : q.capacity + ' People' %>
+        <a href="/listings?<%= removeFilter('capacity') %>" class="text-white ms-1">✕</a>
+      </span>
+    <% } %>
+
+
+    <% if (q.minPrice || q.maxPrice) { %>
+      <span class="badge bg-warning text-dark">
+        ₹<%= q.minPrice || '0' %>–<%= q.maxPrice || '∞' %>
+        <a href="/listings?<%= removeFilter(['minPrice', 'maxPrice']) %>"
+   class="text-dark ms-1">✕</a>
+
+      </span>
+    <% } %>
+    <% if (q.country) { %>
+  <span class="badge bg-info text-dark">
+    🌍 <%= q.country %>
+    <a
+      href="/listings?<%= removeFilter('country') %>"
+      class="text-dark ms-1"
+    >✕</a>
+  </span>
+<% } %>
+
+
+    <% if (q.popular) { %>
+      <span class="badge bg-secondary">
+        <%= q.popular === 'tourist' ? 'Tourist Favourite' : 'Hidden Gem' %>
+        <a href="/listings?<%= removeFilter('popular') %>" class="text-white ms-1">✕</a>
+      </span>
+    <% } %>
+
+  </div>
+<% } %>
+
+   <div class="mb-4">
+
+ <!-- ROW 1: Capacity + Price + Sort + Country -->
+<div class="d-flex flex-wrap gap-3 mb-3 align-items-center">
+
+  <!-- Capacity -->
+  <div class="d-flex gap-2">
+    <a href="/listings?<%= new URLSearchParams({ ...q, capacity: 1 }) %>" class="btn btn-outline-primary">🛏 1 Bed</a>
+    <a href="/listings?<%= new URLSearchParams({ ...q, capacity: 2 }) %>" class="btn btn-outline-primary">🛌 Double</a>
+    <a href="/listings?<%= new URLSearchParams({ ...q, capacity: 4 }) %>" class="btn btn-outline-primary">👨‍👩‍👧‍👦 4</a>
+    <a href="/listings?<%= new URLSearchParams({ ...q, capacity: '4plus' }) %>" class="btn btn-outline-primary">➕ 4+</a>
+  </div>
+
+  <!-- Price -->
+  <div class="d-flex gap-2">
+    <a href="/listings?<%= new URLSearchParams({ ...q, maxPrice: 1000 }) %>" class="btn btn-outline-warning">₹ &lt; 1000</a>
+    <a href="/listings?<%= new URLSearchParams({ ...q, minPrice: 1000, maxPrice: 2000 }) %>" class="btn btn-outline-warning">₹1000–2000</a>
+    <a href="/listings?<%= new URLSearchParams({ ...q, minPrice: 2000, maxPrice: 4000 }) %>" class="btn btn-outline-warning">₹2000–4000</a>
+  </div>
+
+  <!-- Sort -->
+  <div class="d-flex gap-2">
+    <a href="/listings?<%= new URLSearchParams({ ...q, sort: 'priceLow' }) %>" class="btn btn-outline-success">
+      ↑ Price Low → High
+    </a>
+    <a href="/listings?<%= new URLSearchParams({ ...q, sort: 'priceHigh' }) %>" class="btn btn-outline-success">
+      ↓ Price High → Low
+    </a>
+  </div>
+
+  <!-- Country -->
+  <form method="GET" action="/listings" class="d-flex align-items-center ms-2">
+    <% for (let key in q) { if (key !== "country") { %>
+      <input type="hidden" name="<%= key %>" value="<%= q[key] %>">
+    <% }} %>
+
+    <input
+      type="text"
+      name="country"
+      placeholder="🌍 Country"
+      value="<%= q.country || '' %>"
+      class="form-control"
+      style="width: 150px; height: 38px;"
+    />
+  </form>
+
+</div>
+
+ <!-- ROW 2: Category + Popularity + Reset -->
+<div class="d-flex flex-wrap gap-3 mb-3 align-items-center justify-content-between">
+
+  <!-- Left side: Category + Popularity -->
+  <div class="d-flex flex-wrap gap-3 align-items-center">
+
+    <!-- Category -->
+    <div class="d-flex gap-2">
+      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'adventure' }) %>" class="btn btn-outline-dark">🏔 Adventure</a>
+      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'healing' }) %>" class="btn btn-outline-dark">🌿 Healing</a>
+      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'party' }) %>" class="btn btn-outline-dark">🎉 Party</a>
+      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'tradition' }) %>" class="btn btn-outline-dark">🪔 Tradition</a>
+    </div>
+
+    <!-- Popularity -->
+    <div class="d-flex gap-2 ms-3">
+      <a href="/listings?<%= new URLSearchParams({ ...q, popular: 'tourist' }) %>" class="btn btn-outline-secondary">
+        🔥 Tourist Favourite
+      </a>
+      <a href="/listings?<%= new URLSearchParams({ ...q, popular: 'hidden' }) %>" class="btn btn-outline-secondary">
+        🌱 Hidden Gems
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Right side: Reset -->
+  <a href="/listings" class="btn btn-outline-secondary">
+    Reset Filters
+  </a>
+
+</div>
+
+
+</div>
+
+
+    <div class="row row-cols-lg-4 row-cols-md-1 row-cols-sm-1" >
+     <% for(let listing of listings) { %>
+        <a href="/listings/<%= listing._id %>" class="listing-link">
+    <div class="card col listing-card" style="width: 20rem;">
+      <img
+  src="<%= 
+    (listing.images && listing.images.length && listing.images[0].url) 
+    || (listing.image && listing.image.url) 
+    || 'https://via.placeholder.com/400x300?text=No+Image' 
+  %>"
+  class="card-img-top"
+  alt="listing image"
+  style="height: 20rem; object-fit: cover;"
+/>
+
+  <div class="card-img-overlay"></div>
+  <div class="card-body">
+
+  <!-- Title -->
+  <p class="card-text mb-1">
+    <b><%= listing.title %></b>
+  </p>
+<%
+  const desc = (listing.description || "").toLowerCase();
+  const badges = [];
+
+  if (desc.includes("camping")) badges.push("🏕 Camping");
+  if (desc.includes("trekking") || desc.includes("hiking")) badges.push("⛏ Trekking");
+  if (desc.includes("bonfire")) badges.push("🔥 Bonfire");
+  if (desc.includes("meditation")) badges.push("🧘 Meditation");
+  if (desc.includes("yoga")) badges.push("🧘 Yoga");
+  if (desc.includes("massage")) badges.push("💆 Wellness");
+  if (desc.includes("nightclub")) badges.push("🍹 Nightclub");
+  if (desc.includes("pool party")) badges.push("🏊 Pool Party");
+  if (desc.includes("party")) badges.push("💃 Party");
+  if (desc.includes("folk")) badges.push("🎭 Folk");
+
+  const previewBadges = badges.slice(0, 2);
+
+// count numbered points like "1)", "2)", "3)"
+const pointsCount = (listing.description.match(/\d+\)/g) || []).length;
+
+// show + if more points exist than shown badges
+const hasMoreBadges = pointsCount > previewBadges.length;
+
+%>
+
+  <!--  Rating -->
+  <p class="mb-1">
+    ⭐ <%= listing.avgRating.toFixed(1) %>
+    <small class="text-muted">
+      (<%= listing.reviewCount %> reviews)
+    </small>
+  </p>
+
+  <!--  Crowd Intelligence -->
+ <% if (listing.isTouristFavourite) { %>
+  <span class="badge bg-warning text-dark">🔥 Tourist Favourite</span>
+<% } %>
+
+<% if (listing.isHiddenGem) { %>
+  <span class="badge bg-success">💎 Hidden Gem</span>
+<% } %>
+
+
+  <!-- Category -->
+  <p class="mt-2 mb-1">
+    <span class="badge bg-secondary text-capitalize">
+      <%= listing.category %>
+    </span>
+  </p>
+  <% if (previewBadges.length) { %>
+  <div class="d-flex flex-wrap gap-1 mt-2">
+
+    <% previewBadges.forEach(badge => { %>
+      <span class="badge rounded-pill bg-light text-dark border small px-2 py-1">
+        <%= badge %>
+      </span>
+    <% }) %>
+      <% if (hasMoreBadges) { %>
+  <span class="badge rounded-pill bg-light text-dark border small px-2 py-1">
+    +
+  </span>
+<% } %>
+
+
+  </div>
+<% } %>
+
+
+  <!-- Price -->
+  <p class="card-text">
+    &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %> /night
+  </p>
+
+</div>
+
+</div>
+ <% } %>    
+</body>

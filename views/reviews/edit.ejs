@@ -1,0 +1,60 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row mt-4">
+  <div class="col-6 offset-3">
+
+    <h3>Edit Your Review</h3>
+    <hr>
+
+    <form 
+      action="/listings/<%= listingId %>/reviews/<%= review._id %>?_method=PUT"
+      method="POST"
+      class="needs-validation"
+      novalidate
+    >
+
+      <!-- RATING -->
+      <div class="mb-3">
+        <label class="form-label">Rating</label>
+        <fieldset class="starability-slot">
+
+          <% for (let i = 1; i <= 5; i++) { %>
+            <input
+              type="radio"
+              id="rate-<%= i %>"
+              name="review[rating]"
+              value="<%= i %>"
+              <%= review.rating === i ? "checked" : "" %>
+              required
+            />
+            <label for="rate-<%= i %>"><%= i %> star</label>
+          <% } %>
+
+        </fieldset>
+        <div class="invalid-feedback">Please select a rating</div>
+      </div>
+
+      <!-- COMMENT -->
+      <div class="mb-3">
+        <label class="form-label">Comment</label>
+        <textarea
+          name="review[comment]"
+          class="form-control"
+          rows="4"
+          required
+        ><%= review.comment %></textarea>
+        <div class="invalid-feedback">Comment cannot be empty</div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="d-flex gap-2">
+        <button class="btn btn-danger">Update Review</button>
+        <a href="/listings/<%= listingId %>" class="btn btn-outline-dark">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+
+  </div>
+</div>

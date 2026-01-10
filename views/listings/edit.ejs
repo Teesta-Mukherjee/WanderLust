@@ -1,0 +1,230 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+<h3 class="mb-4">Edit Your Listing</h3>
+
+<form 
+  action="/listings/<%= listing._id %>?_method=PUT"
+  method="POST"
+  novalidate
+  class="needs-validation"
+  enctype="multipart/form-data"
+>
+
+<!-- Title -->
+<div class="mb-3">
+  <label class="form-label">Title</label>
+  <input 
+    name="listing[title]" 
+    value="<%= listing.title %>" 
+    type="text" 
+    class="form-control"
+    required
+  />
+  <div class="valid-feedback">Successfully blown the mind!</div>
+  <div class="invalid-feedback">Need a valid title</div>
+</div>
+
+<!-- Description -->
+<div class="mb-3">
+  <label class="form-label">Description</label>
+  <textarea 
+    name="listing[description]" 
+    class="form-control" 
+    rows="3"
+    required
+  ><%= listing.description %></textarea>
+  <div class="valid-feedback">Sounds crazyyyy!!!</div>
+  <div class="invalid-feedback">Please describe a little at least</div>
+</div>
+
+<!-- Current Images -->
+<% if (listing.images && listing.images.length) { %>
+  <div class="mb-4">
+    <label class="form-label">Current Images</label>
+
+    <div class="d-flex flex-wrap gap-3">
+      <% listing.images.forEach((img, index) => { %>
+
+        <div style="position: relative; display: inline-block;">
+          
+          <!-- Image -->
+          <img
+            src="<%= img.url %>"
+            alt="listing image"
+            style="height: 90px; width: auto; border-radius: 8px;"
+          />
+
+          <!-- Hidden checkbox (used for deletion) -->
+          <input
+            type="checkbox"
+            name="deleteImages[]"
+            value="<%= img.filename %>"
+            id="delete-<%= index %>"
+            style="display:none;"
+          />
+
+          <!-- X button -->
+          <label
+            for="delete-<%= index %>"
+            title="Remove image"
+            style="
+              position: absolute;
+              top: -6px;
+              right: -6px;
+              background: #dc3545;
+              color: white;
+              border-radius: 50%;
+              width: 20px;
+              height: 20px;
+              font-size: 14px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              cursor: pointer;
+              line-height: 1;
+            "
+          >
+            ×
+          </label>
+
+        </div>
+
+      <% }) %>
+    </div>
+
+    <small class="text-muted d-block mt-2">
+      Click ❌ to remove images. Changes apply after saving.
+    </small>
+  </div>
+<% } %>
+
+
+<!-- Upload Images -->
+<div class="mb-4">
+  <label class="form-label">Upload Images (max 3)</label>
+  <input
+    name="listing[images]"
+    type="file"
+    class="form-control"
+    multiple
+    accept="image/*"
+  />
+  <small class="text-muted d-block">
+    You can upload up to 3 images. Extra images will be ignored.
+  </small>
+  <small class="text-muted">
+    Hold Ctrl (or Cmd) to select multiple images.
+  </small>
+</div>
+
+<!-- Price + Country -->
+<div class="row mb-3">
+  <div class="col-md-4">
+    <label class="form-label">Price</label>
+    <input
+      name="listing[price]"
+      value="<%= listing.price %>"
+      type="number"
+      class="form-control"
+      required
+    />
+    <div class="valid-feedback">Exciting</div>
+    <div class="invalid-feedback">Put a valid price</div>
+  </div>
+
+  <div class="col-md-8">
+    <label class="form-label">Country</label>
+    <input
+      name="listing[country]" 
+      value="<%= listing.country %>"
+      type="text"
+      class="form-control"
+      required
+    />
+    <div class="valid-feedback">Ahha! That's whyy!!!</div>
+    <div class="invalid-feedback">Put a valid country</div>
+  </div>
+</div>
+
+<!-- Hidden map coords (UNCHANGED) -->
+<input type="hidden" name="listing[lat]" id="lat" value="<%= listing.geometry.coordinates[1] %>">
+<input type="hidden" name="listing[lng]" id="lng" value="<%= listing.geometry.coordinates[0] %>">
+
+<!-- Location + Capacity -->
+<div class="row mb-3">
+  <div class="col-md-8">
+    <label class="form-label">Location</label>
+    <input
+      name="listing[location]"
+      value="<%= listing.location %>"
+      type="text"
+      class="form-control"
+      required
+    />
+    <div class="valid-feedback">Woo!! The dots are connected!!!</div>
+    <div class="invalid-feedback">Put a valid location</div>
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label">Capacity</label>
+    <input
+      type="number"
+      name="listing[capacity]"
+      value="<%= listing.capacity %>"
+      class="form-control"
+      min="1"
+      required
+    />
+    <div class="invalid-feedback">Please enter capacity</div>
+  </div>
+</div>
+
+<!-- Category -->
+<div class="mb-4">
+  <label class="form-label">Category</label>
+  <select name="listing[category]" class="form-select" required>
+    <option value="healing" <%= listing.category === "healing" ? "selected" : "" %>>🌿 Healing</option>
+    <option value="adventure" <%= listing.category === "adventure" ? "selected" : "" %>>🏔 Adventure</option>
+    <option value="party" <%= listing.category === "party" ? "selected" : "" %>>🎉 Party</option>
+    <option value="tradition" <%= listing.category === "tradition" ? "selected" : "" %>>🪔 Tradition</option>
+  </select>
+</div>
+<div class="mb-3">
+  <label class="form-label">Contact (Phone or Email)</label>
+  <input
+    type="text"
+    name="listing[contact]"
+    class="form-control"
+    value="<%= listing.contact %>"
+    required
+  />
+</div>
+
+<!-- Map -->
+<div class="mb-4">
+  <label class="form-label">Update location on map</label>
+  <div id="map" style="height: 300px; width: 100%; border-radius: 10px;"></div>
+</div>
+
+<!-- Edit Button -->
+<div class="text-end mb-5">
+  <button class="btn btn-danger btn-sm px-4">
+    Save Changes
+  </button>
+</div>
+
+</form>
+
+<script src="/js/editMap.js"></script>
+<script
+  src="https://maps.googleapis.com/maps/api/js?key=<%= MAP_API_KEY %>&callback=initEditMap"
+  async defer>
+</script>
+
+    </div>
+  </div>
+</div>

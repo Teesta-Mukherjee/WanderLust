@@ -171,17 +171,35 @@
   </div>
 
   <div class="col-md-4">
-    <label class="form-label">Capacity</label>
-    <input
-      type="number"
-      name="listing[capacity]"
-      value="<%= listing.capacity %>"
-      class="form-control"
-      min="1"
-      required
-    />
-    <div class="invalid-feedback">Please enter capacity</div>
+  <label class="form-label">Available capacities</label>
+
+  <% const caps = listing.capacity || []; %>
+
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="listing[capacity][]" value="1" <%= caps.includes(1) ? "checked" : "" %>>
+    <label class="form-check-label">1</label>
   </div>
+
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="listing[capacity][]" value="2" <%= caps.includes(2) ? "checked" : "" %>>
+    <label class="form-check-label">2</label>
+  </div>
+
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="listing[capacity][]" value="3" <%= caps.includes(3) ? "checked" : "" %>>
+    <label class="form-check-label">3</label>
+  </div>
+
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="listing[capacity][]" value="4" <%= caps.includes(4) ? "checked" : "" %>>
+    <label class="form-check-label">4</label>
+  </div>
+
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" name="listing[capacity][]" value="5" <%= caps.includes(5) ? "checked" : "" %>>
+    <label class="form-check-label">4+</label>
+  </div>
+</div>
 </div>
 
 <!-- Category -->

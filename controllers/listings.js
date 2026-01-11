@@ -13,7 +13,7 @@ const isHiddenGem = (listing) => {
 const Listing = require("../models/listing");
 const { geocodeLocation } = require("../utils/geocode");
 
-   module.exports.index = async (req, res) => {
+ module.exports.index = async (req, res) => {
   const { category, minPrice, maxPrice, capacity, sort, popular, search } = req.query;
 
   let query = {};
@@ -23,19 +23,23 @@ const { geocodeLocation } = require("../utils/geocode");
   if (category) {
     query.category = category;
   }
+
+  // SEARCH
   if (search) {
-  query.$or = [
-    { location: { $regex: search, $options: "i" } },
-    { country: { $regex: search, $options: "i" } },
-    { title: { $regex: search, $options: "i" } }
-  ];
-    }
+    query.$or = [
+      { location: { $regex: search, $options: "i" } },
+      { country: { $regex: search, $options: "i" } },
+      { title: { $regex: search, $options: "i" } }
+    ];
+  }
 
-// 🌍 COUNTRY (ADD HERE)
-if (req.query.country) {
-  query.country = req.query.country;
-}
-
+  // COUNTRY
+  if (req.query.country) {
+    query.country = {
+      $regex: `^${req.query.country}$`,
+      $options: "i"
+    };
+  }
 
   // PRICE
   if (minPrice || maxPrice) {
@@ -44,12 +48,12 @@ if (req.query.country) {
     if (maxPrice) query.price.$lte = Number(maxPrice);
   }
 
-  // CAPACITY
+  // CAPACITY (multi-capacity)
   if (capacity) {
     if (capacity === "4plus") {
       query.capacity = { $gte: 5 };
     } else {
-      query.capacity = Number(capacity);
+      query.capacity = { $in: [Number(capacity)] };
     }
   }
 
@@ -57,32 +61,21 @@ if (req.query.country) {
   if (sort === "priceLow") sortOption.price = 1;
   if (sort === "priceHigh") sortOption.price = -1;
 
- // GET ALL COUNTRIES
-const countries = require("../utils/countries");
+  // FETCH LISTINGS
+  let listings = await Listing.find(query)
+    .populate("reviews")
+    .sort(sortOption);
 
-// COUNTRY (case-insensitive)
-if (req.query.country) {
-  query.country = {
-    $regex: `^${req.query.country}$`,
-    $options: "i"
-  };
-}
+  // POPULAR FILTERS (after fetch)
+  if (popular === "tourist") {
+    listings = listings.filter(isTouristFavourite);
+  }
 
-// FETCH LISTINGS
-let listings = await Listing.find(query)
-  .populate("reviews")
-  .sort(sortOption);
+  if (popular === "hidden") {
+    listings = listings.filter(isHiddenGem);
+  }
 
-  //  POPULAR FILTER (AFTER fetch)
- if (popular === "tourist") {
-  listings = listings.filter(isTouristFavourite);
-}
-
-if (popular === "hidden") {
-  listings = listings.filter(isHiddenGem);
-}
-
-  
+  const countries = require("../utils/countries");
 
   res.render("listings/index", {
     listings,
@@ -97,7 +90,6 @@ if (popular === "hidden") {
   });
 };
 
- 
 
 module.exports.renderNewForm =  (req,res) =>{
         res.render("listings/new.ejs", {
@@ -130,7 +122,16 @@ module.exports.renderNewForm =  (req,res) =>{
 };
 
           module.exports.createListing = async (req, res) => {
-           const newListing = new Listing(req.body.listing);
+           const data = req.body.listing;
+
+if (Array.isArray(data.capacity)) {
+  data.capacity = data.capacity.map(c => Number(c));
+} else if (data.capacity) {
+  data.capacity = [Number(data.capacity)];
+}
+
+const newListing = new Listing(data);
+
             newListing.owner = req.user._id;
 
   if (req.files && req.files.length > 0) {
@@ -187,7 +188,13 @@ module.exports.renderEditForm =async (req,res) =>{
     };
       module.exports.updateListing = async (req, res) => {
         let { id } = req.params;
-
+          if (req.body.listing.capacity) {
+  if (Array.isArray(req.body.listing.capacity)) {
+    req.body.listing.capacity = req.body.listing.capacity.map(c => Number(c));
+  } else {
+    req.body.listing.capacity = [Number(req.body.listing.capacity)];
+  }
+}
         let listing = await Listing.findByIdAndUpdate(
     id,
     req.body.listing,

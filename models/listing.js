@@ -27,7 +27,8 @@ const ListingSchema = new Schema({
     price:Number,
 
      capacity: {
-  type: Number,
+  type: [Number],
+  default:[],
   required: true,
   },
     location:String,

@@ -12,7 +12,10 @@ module.exports.listingSchema = Joi.object({
     category: Joi.string()
       .valid("healing", "adventure", "party", "tradition")
       .required(),
-    capacity: Joi.number().min(1).required(),
+      capacity: Joi.array()
+      .items(Joi.number().min(1))
+      .min(1).required(),
+
     image: Joi.alternatives()
       .try(
         Joi.object({

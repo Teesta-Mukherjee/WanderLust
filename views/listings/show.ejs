@@ -94,8 +94,14 @@
                     </p>
                     <p class="card-text">
   <i class="fa-solid fa-users"></i>
-  <strong>Capacity:</strong> <%= listing.capacity %> guests
+  <strong>Available for:</strong>
+  <%
+    const caps = listing.capacity || [];
+    const labels = caps.map(c => c === 5 ? "4+ guests" : c + " guests");
+  %>
+  <%= labels.join(", ") %>
 </p>
+
 <hr>
 
 <p class="card-text">

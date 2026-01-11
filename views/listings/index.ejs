@@ -106,7 +106,7 @@ function removeFilter(keys) {
    <div class="mb-4">
 
  <!-- ROW 1: Capacity + Price + Sort + Country -->
-<div class="d-flex flex-wrap gap-3 mb-3 align-items-center">
+<div class="filters-scroll d-flex gap-3 mb-3 align-items-center">
 
   <!-- Capacity -->
   <div class="d-flex gap-2">
@@ -151,38 +151,44 @@ function removeFilter(keys) {
 
 </div>
 
- <!-- ROW 2: Category + Popularity + Reset -->
-<div class="d-flex flex-wrap gap-3 mb-3 align-items-center justify-content-between">
+<!-- ROW 2: Scrollable Categories (mobile only) -->
+<div class="mb-3">
+  <div class="filters-scroll">
 
-  <!-- Left side: Category + Popularity -->
-  <div class="d-flex flex-wrap gap-3 align-items-center">
+    <a href="/listings?<%= new URLSearchParams({ ...q, category: 'adventure' }) %>" class="btn btn-outline-dark">
+      🏔 Adventure
+    </a>
 
-    <!-- Category -->
-    <div class="d-flex gap-2">
-      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'adventure' }) %>" class="btn btn-outline-dark">🏔 Adventure</a>
-      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'healing' }) %>" class="btn btn-outline-dark">🌿 Healing</a>
-      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'party' }) %>" class="btn btn-outline-dark">🎉 Party</a>
-      <a href="/listings?<%= new URLSearchParams({ ...q, category: 'tradition' }) %>" class="btn btn-outline-dark">🪔 Tradition</a>
-    </div>
+    <a href="/listings?<%= new URLSearchParams({ ...q, category: 'healing' }) %>" class="btn btn-outline-dark">
+      🌿 Healing
+    </a>
 
-    <!-- Popularity -->
-    <div class="d-flex gap-2 ms-3">
-      <a href="/listings?<%= new URLSearchParams({ ...q, popular: 'tourist' }) %>" class="btn btn-outline-secondary">
-        🔥 Tourist Favourite
-      </a>
-      <a href="/listings?<%= new URLSearchParams({ ...q, popular: 'hidden' }) %>" class="btn btn-outline-secondary">
-        🌱 Hidden Gems
-      </a>
-    </div>
+    <a href="/listings?<%= new URLSearchParams({ ...q, category: 'party' }) %>" class="btn btn-outline-dark">
+      🎉 Party
+    </a>
+
+    <a href="/listings?<%= new URLSearchParams({ ...q, category: 'tradition' }) %>" class="btn btn-outline-dark">
+      🪔 Tradition
+    </a>
+
+    <a href="/listings?<%= new URLSearchParams({ ...q, popular: 'tourist' }) %>" class="btn btn-outline-secondary">
+      🔥 Tourist Favourite
+    </a>
+
+    <a href="/listings?<%= new URLSearchParams({ ...q, popular: 'hidden' }) %>" class="btn btn-outline-secondary">
+      🌱 Hidden Gems
+    </a>
 
   </div>
+</div>
 
-  <!-- Right side: Reset -->
+<!-- ROW 3: Reset -->
+<div class="mb-4">
   <a href="/listings" class="btn btn-outline-secondary">
     Reset Filters
   </a>
-
 </div>
+
 
 
 </div>

@@ -32,13 +32,11 @@
 
       <div class="navbar-nav ms-auto">
         <a class="nav-link" href="/listings/new">Add new Listing</a>
-
-        <% if (!locals.currUser) { %>
+          <% if (!currUser) { %>
   <a class="nav-link" href="/signup"><b>Sign up</b></a>
   <a class="nav-link" href="/login"><b>Log in</b></a>
-<% } %>
-
-<% if (locals.currUser) { %>
+<% } else { %>
+  <span class="nav-link">Hi, <%= currUser.username %></span>
   <a class="nav-link" href="/logout"><b>Log out</b></a>
 <% } %>
 

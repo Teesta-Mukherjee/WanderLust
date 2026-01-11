@@ -34,13 +34,14 @@
         <a class="nav-link" href="/listings/new">Add new Listing</a>
 
         <% if (!locals.currUser) { %>
-          <a class="nav-link" href="/signup"><b>Sign up</b></a>
-          <a class="nav-link" href="/login"><b>Log in</b></a>
-        <% } %>
+  <a class="nav-link" href="/signup"><b>Sign up</b></a>
+  <a class="nav-link" href="/login"><b>Log in</b></a>
+<% } %>
 
-        <% if (locals.currUser) { %>
-          <a class="nav-link" href="/logout"><b>Log out</b></a>
-        <% } %>
+<% if (locals.currUser) { %>
+  <a class="nav-link" href="/logout"><b>Log out</b></a>
+<% } %>
+
       </div>
     </div>
   </div>

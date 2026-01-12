@@ -31,7 +31,10 @@
                 <%= listing.description %> 
                  </p>
                  <%
-  const desc = listing.description.toLowerCase();
+  const desc = (listing.description || "")
+  .toLowerCase()
+  .replace(/\d+\)\s*/g, " ");
+
   const badges = [];
 
   // 1️⃣ Nature & Outdoor
@@ -45,6 +48,7 @@
   if (desc.includes("climbing")) badges.push("🧗 Climbing");
   if (desc.includes("bungee")) badges.push("🪂 Bungee Jumping");
   if (desc.includes("river crossing")) badges.push("🚣 River Crossing");
+  if (desc.includes("safari")) badges.push("🐘 Safari");
 
   // 3️⃣ Wellness & Healing
   if (desc.includes("meditation")) badges.push("🧘 Meditation");
@@ -67,7 +71,10 @@
   if (desc.includes("folk")) badges.push("🎭 Folk Dance");
   if (desc.includes("culture")) badges.push("🎨 Local Culture");
   if (desc.includes("festival") || desc.includes("fair")) badges.push("🎪 Festivals & Fairs");
-
+  // Palace & heritage
+if (desc.includes("palace") || desc.includes("mahal") || desc.includes("fort")) {
+  badges.push("🏰 Palace");
+}
   // limit badges
   const finalBadges = badges.slice(0, 5);
 %>

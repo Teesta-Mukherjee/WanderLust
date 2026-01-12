@@ -217,7 +217,9 @@ function removeFilter(keys) {
     <b><%= listing.title %></b>
   </p>
 <%
-  const desc = (listing.description || "").toLowerCase();
+const desc = (listing.description || "")
+  .toLowerCase()
+  .replace(/\d+\)\s*/g, " "); 
   const badges = [];
 
   if (desc.includes("camping")) badges.push("🏕 Camping");
@@ -230,6 +232,8 @@ function removeFilter(keys) {
   if (desc.includes("pool party")) badges.push("🏊 Pool Party");
   if (desc.includes("party")) badges.push("💃 Party");
   if (desc.includes("folk")) badges.push("🎭 Folk");
+  if (desc.includes("safari")) badges.push("🐘 Safari");
+  if (desc.includes("palace") || desc.includes("mahal") || desc.includes("fort")) badges.push("🏰 Palace");
 
   const previewBadges = badges.slice(0, 2);
 

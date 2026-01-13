@@ -28,7 +28,8 @@ module.exports.renderLoginForm = (req,res) => {
 }
 module.exports.login = (req, res) => {
   req.flash("success", "Welcome back!");
-  res.redirect("/listings");
+  const redirectUrl = res.locals.redirectUrl || "/listings";
+  res.redirect(redirectUrl);
 };
 
 

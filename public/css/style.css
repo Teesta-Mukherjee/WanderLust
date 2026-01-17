@@ -416,3 +416,31 @@ textarea.form-control {
     white-space: nowrap;
   }
 }
+/* Pretty bullet points on show page */
+.pretty-points {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1rem;
+}
+
+.pretty-points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.pretty-points li::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-top: 2px;
+
+  background-image: url("/images/camera.png"); 
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+

@@ -15,9 +15,14 @@ function removeFilter(keys) {
   return params.toString();
 }
 %>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+  <div>
+    <h3 class="mb-1">All Listings</h3>
+    <small class="text-muted">Find your next stay ✨</small>
+  </div>
+</div>
 
-    <h3>All Listings</h3>
-    <form method="GET" action="/listings" class="mb-4">
+    <form method="GET" action="/listings" class="mb-4 mt-2">
   <div class="input-group">
     <input
       type="text"
@@ -104,6 +109,7 @@ function removeFilter(keys) {
 <% } %>
 
    <div class="mb-4">
+
 
  <!-- ROW 1: Capacity + Price + Sort + Country -->
 <div class="filters-scroll d-flex gap-3 mb-3 align-items-center">

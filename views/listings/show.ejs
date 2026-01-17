@@ -27,9 +27,21 @@
                </i></p>
                 <div id="map" style="height: 350px; width: 100%; border-radius: 12px;"></div>
 
-               <p class="card-text">
-                <%= listing.description %> 
-                 </p>
+              <%
+                const rawDesc = listing.description || "";
+                const points = rawDesc.split(/\d+\)\s*/).filter(p => p.trim().length > 0);
+              %>
+
+<% if (points.length > 1) { %>
+  <ul class="pretty-points mt-3">
+    <% points.forEach(p => { %>
+      <li><%= p.trim() %></li>
+    <% }) %>
+  </ul>
+<% } else { %>
+  <p class="card-text mt-3"><%= rawDesc %></p>
+<% } %>
+
                  <%
   const desc = (listing.description || "")
   .toLowerCase()
